@@ -1,3 +1,4 @@
+
 package com.hunternyx.system;
 
 import android.app.Activity;
@@ -21,6 +22,7 @@ public class MainActivity extends Activity {
     private static final String PREFS = "TheSystemPrefs";
 
     private LinearLayout root;
+
     private EditText nicknameInput;
     private EditText emailInput;
     private EditText passwordInput;
@@ -46,8 +48,12 @@ public class MainActivity extends Activity {
                 .getBoolean("registered", false);
 
         if (registered) {
-            nickname = getPreferencesStore().getString("nickname", "Hunter");
-            email = getPreferencesStore().getString("email", "");
+            nickname = getPreferencesStore()
+                    .getString("nickname", "Hunter");
+
+            email = getPreferencesStore()
+                    .getString("email", "");
+
             showDashboard();
         } else {
             showRegistration();
@@ -57,6 +63,8 @@ public class MainActivity extends Activity {
     private android.content.SharedPreferences getPreferencesStore() {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
+
+    // SCREEN SETUP
 
     private void setupScreen() {
         root = new LinearLayout(this);
@@ -80,6 +88,19 @@ public class MainActivity extends Activity {
         return content;
     }
 
+    private void addScrollableContent(ScrollView scroll) {
+        root.addView(
+                scroll,
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        0,
+                        1
+                )
+        );
+    }
+
+    // TEXT AND UI COMPONENTS
+
     private TextView text(String value, int size, int color) {
         TextView view = new TextView(this);
         view.setText(value);
@@ -98,6 +119,7 @@ public class MainActivity extends Activity {
 
     private EditText field(String hint, int inputType) {
         EditText editText = new EditText(this);
+
         editText.setHint(hint);
         editText.setHintTextColor(GREY);
         editText.setTextColor(WHITE);
@@ -127,6 +149,7 @@ public class MainActivity extends Activity {
 
     private Button makeButton(String label) {
         Button button = new Button(this);
+
         button.setText(label);
         button.setTextColor(WHITE);
         button.setTextSize(14);
@@ -152,14 +175,16 @@ public class MainActivity extends Activity {
 
     private void addSpace(LinearLayout layout, int height) {
         View space = new View(this);
-        layout.addView(space,
-                new LinearLayout.LayoutParams(
-                        1, height
-                ));
+
+        layout.addView(
+                space,
+                new LinearLayout.LayoutParams(1, height)
+        );
     }
 
     private LinearLayout makeCard() {
         LinearLayout card = new LinearLayout(this);
+
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(16, 14, 16, 14);
 
@@ -193,12 +218,15 @@ public class MainActivity extends Activity {
         TextView logo = text("THE SYSTEM", 30, RED);
         logo.setTypeface(null, Typeface.BOLD);
         logo.setGravity(Gravity.CENTER);
+
         content.addView(logo);
 
         TextView subtitle = text(
                 "YOUR JOURNEY STARTS HERE",
-                12, GREY
+                12,
+                GREY
         );
+
         subtitle.setGravity(Gravity.CENTER);
         content.addView(subtitle);
 
@@ -208,7 +236,8 @@ public class MainActivity extends Activity {
 
         content.addView(text(
                 "Create your hunter account to begin.",
-                14, GREY
+                14,
+                GREY
         ));
 
         nicknameInput = field(
@@ -222,7 +251,7 @@ public class MainActivity extends Activity {
                 InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
         );
 
-        // Correct password input type
+        // Corrected password input type
         passwordInput = field(
                 "Create password",
                 InputType.TYPE_CLASS_TEXT |
@@ -236,6 +265,7 @@ public class MainActivity extends Activity {
         Button continueButton = makeButton("CONTINUE");
 
         continueButton.setOnClickListener(v -> {
+
             String enteredNickname =
                     nicknameInput.getText().toString().trim();
 
@@ -245,15 +275,16 @@ public class MainActivity extends Activity {
             String enteredPassword =
                     passwordInput.getText().toString();
 
-            if (enteredNickname.isEmpty() ||
-                    enteredEmail.isEmpty() ||
-                    enteredPassword.isEmpty()) {
+            if (enteredNickname.isEmpty()
+                    || enteredEmail.isEmpty()
+                    || enteredPassword.isEmpty()) {
 
                 Toast.makeText(
                         this,
                         "Please complete all fields.",
                         Toast.LENGTH_SHORT
                 ).show();
+
                 return;
             }
 
@@ -265,6 +296,7 @@ public class MainActivity extends Activity {
                         "Enter a valid email address.",
                         Toast.LENGTH_SHORT
                 ).show();
+
                 return;
             }
 
@@ -274,6 +306,7 @@ public class MainActivity extends Activity {
                         "Password must contain at least 8 characters.",
                         Toast.LENGTH_SHORT
                 ).show();
+
                 return;
             }
 
@@ -291,7 +324,7 @@ public class MainActivity extends Activity {
         content.addView(continueButton);
 
         scroll.addView(content);
-        root.addView(scroll);
+        addScrollableContent(scroll);
     }
 
     // FITNESS ASSESSMENT
@@ -306,7 +339,8 @@ public class MainActivity extends Activity {
 
         content.addView(text(
                 "Tell us about your current fitness level.",
-                14, GREY
+                14,
+                GREY
         ));
 
         ageInput = field(
@@ -387,19 +421,21 @@ public class MainActivity extends Activity {
         );
 
         finishButton.setOnClickListener(v -> {
+
             String age = ageInput.getText().toString().trim();
             String height = heightInput.getText().toString().trim();
             String weight = weightInput.getText().toString().trim();
 
-            if (age.isEmpty() ||
-                    height.isEmpty() ||
-                    weight.isEmpty()) {
+            if (age.isEmpty()
+                    || height.isEmpty()
+                    || weight.isEmpty()) {
 
                 Toast.makeText(
                         this,
                         "Please complete your assessment.",
                         Toast.LENGTH_SHORT
                 ).show();
+
                 return;
             }
 
@@ -408,15 +444,16 @@ public class MainActivity extends Activity {
                 double heightValue = Double.parseDouble(height);
                 double weightValue = Double.parseDouble(weight);
 
-                if (ageValue < 13 || ageValue > 100 ||
-                        heightValue < 100 || heightValue > 250 ||
-                        weightValue < 25 || weightValue > 350) {
+                if (ageValue < 13 || ageValue > 100
+                        || heightValue < 100 || heightValue > 250
+                        || weightValue < 25 || weightValue > 350) {
 
                     Toast.makeText(
                             this,
                             "Please enter realistic assessment values.",
                             Toast.LENGTH_SHORT
                     ).show();
+
                     return;
                 }
 
@@ -443,7 +480,7 @@ public class MainActivity extends Activity {
         content.addView(finishButton);
 
         scroll.addView(content);
-        root.addView(scroll);
+        addScrollableContent(scroll);
     }
 
     // DASHBOARD
@@ -458,7 +495,8 @@ public class MainActivity extends Activity {
 
         content.addView(text(
                 "WELCOME BACK, HUNTER " + nickname.toUpperCase(),
-                16, GREY
+                16,
+                GREY
         ));
 
         addSpace(content, 15);
@@ -469,12 +507,14 @@ public class MainActivity extends Activity {
 
         statusCard.addView(text(
                 "LEVEL 01",
-                23, RED
+                23,
+                RED
         ));
 
         statusCard.addView(text(
                 "XP: 0 / 100",
-                16, WHITE
+                16,
+                WHITE
         ));
 
         ProgressBar progress = new ProgressBar(
@@ -487,7 +527,6 @@ public class MainActivity extends Activity {
         progress.setProgress(0);
 
         statusCard.addView(progress);
-
         content.addView(statusCard);
 
         content.addView(heading("DAILY QUESTS"));
@@ -522,18 +561,20 @@ public class MainActivity extends Activity {
 
         missionCard.addView(text(
                 "Your journey as a hunter has begun.",
-                16, WHITE
+                16,
+                WHITE
         ));
 
         missionCard.addView(text(
                 "Complete your daily quests to earn XP and progress.",
-                13, GREY
+                13,
+                GREY
         ));
 
         content.addView(missionCard);
 
         scroll.addView(content);
-        root.addView(scroll);
+        addScrollableContent(scroll);
 
         addNavigation();
     }
@@ -576,7 +617,8 @@ public class MainActivity extends Activity {
 
         content.addView(text(
                 "HUNTER " + nickname.toUpperCase(),
-                22, RED
+                22,
+                RED
         ));
 
         content.addView(text(email, 14, GREY));
@@ -587,12 +629,14 @@ public class MainActivity extends Activity {
 
         statusCard.addView(text(
                 "LEVEL 01",
-                23, RED
+                23,
+                RED
         ));
 
         statusCard.addView(text(
                 "XP: 0 / 100",
-                16, WHITE
+                16,
+                WHITE
         ));
 
         ProgressBar progress = new ProgressBar(
@@ -605,7 +649,6 @@ public class MainActivity extends Activity {
         progress.setProgress(0);
 
         statusCard.addView(progress);
-
         content.addView(statusCard);
 
         content.addView(heading("RPG ATTRIBUTES"));
@@ -619,20 +662,35 @@ public class MainActivity extends Activity {
 
         LinearLayout assessmentCard = makeCard();
 
-        addInfo(assessmentCard, "Age",
-                getSavedValue("age"));
+        addInfo(
+                assessmentCard,
+                "Age",
+                getSavedValue("age")
+        );
 
-        addInfo(assessmentCard, "Height",
-                getSavedValue("height") + " cm");
+        addInfo(
+                assessmentCard,
+                "Height",
+                getSavedValue("height") + " cm"
+        );
 
-        addInfo(assessmentCard, "Weight",
-                getSavedValue("weight") + " kg");
+        addInfo(
+                assessmentCard,
+                "Weight",
+                getSavedValue("weight") + " kg"
+        );
 
-        addInfo(assessmentCard, "Fitness Level",
-                getSavedValue("fitness_level"));
+        addInfo(
+                assessmentCard,
+                "Fitness Level",
+                getSavedValue("fitness_level")
+        );
 
-        addInfo(assessmentCard, "Main Goal",
-                getSavedValue("goal"));
+        addInfo(
+                assessmentCard,
+                "Main Goal",
+                getSavedValue("goal")
+        );
 
         content.addView(assessmentCard);
 
@@ -645,7 +703,7 @@ public class MainActivity extends Activity {
         content.addView(editButton);
 
         scroll.addView(content);
-        root.addView(scroll);
+        addScrollableContent(scroll);
 
         addNavigation();
     }
@@ -659,11 +717,11 @@ public class MainActivity extends Activity {
 
         TextView title = text(
                 name + "     " + value,
-                15, WHITE
+                15,
+                WHITE
         );
 
         title.setTypeface(null, Typeface.BOLD);
-
         card.addView(title);
 
         ProgressBar bar = new ProgressBar(
@@ -676,7 +734,6 @@ public class MainActivity extends Activity {
         bar.setProgress(value);
 
         card.addView(bar);
-
         parent.addView(card);
     }
 
@@ -687,36 +744,82 @@ public class MainActivity extends Activity {
     ) {
         TextView info = text(
                 label + ": " + value,
-                14, WHITE
+                14,
+                WHITE
         );
 
         info.setPadding(0, 7, 0, 7);
-
         parent.addView(info);
     }
 
     private String getSavedValue(String key) {
-        return getPreferencesStore().getString(key, "Not provided");
+        return getPreferencesStore().getString(
+                key,
+                "Not provided"
+        );
     }
 
     // BOTTOM NAVIGATION
 
     private void addNavigation() {
         LinearLayout navigation = new LinearLayout(this);
+
         navigation.setOrientation(LinearLayout.HORIZONTAL);
         navigation.setGravity(Gravity.CENTER);
-
         navigation.setBackgroundColor(CARD);
 
         Button homeButton = new Button(this);
+
         homeButton.setText("HOME");
         homeButton.setTextColor(WHITE);
         homeButton.setAllCaps(false);
 
+        homeButton.setOnClickListener(v -> showDashboard());
+
         Button profileButton = new Button(this);
+
         profileButton.setText("HUNTER PROFILE");
         profileButton.setTextColor(WHITE);
         profileButton.setAllCaps(false);
 
-        homeButton.setOnClickListener(v -> showDashboard());
         profileButton.setOnClickListener(v -> showProfile());
+
+        LinearLayout.LayoutParams buttonParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+
+        navigation.addView(
+                homeButton,
+                new LinearLayout.LayoutParams(
+                        buttonParams.width,
+                        buttonParams.height,
+                        buttonParams.weight
+                )
+        );
+
+        navigation.addView(
+                profileButton,
+                new LinearLayout.LayoutParams(
+                        buttonParams.width,
+                        buttonParams.height,
+                        buttonParams.weight
+                )
+        );
+
+        root.addView(navigation);
+    }
+
+    // BACK BUTTON
+
+    @Override
+    public void onBackPressed() {
+        if (getPreferencesStore().getBoolean("registered", false)) {
+            showDashboard();
+        } else {
+            showRegistration();
+        }
+    }
+}
