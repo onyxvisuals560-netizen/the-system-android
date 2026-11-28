@@ -9,138 +9,148 @@ import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.animation.AlphaAnimation;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.SharedPreferences;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.Calendar;
 
 public class MainActivity extends Activity {
 
     private static final String PREFS = "TheSystemPrefs";
-    private static final int WORKOUT_XP = 50;
+    private static final int WORKOUT_XP = 15;
 
     private LinearLayout root;
-
-    private EditText nicknameInput;
-    private EditText emailInput;
-    private EditText passwordInput;
-
-    private EditText ageInput;
-    private EditText heightInput;
-    private EditText weightInput;
-
     private String nickname;
     private String email;
 
-    private final int BACKGROUND = Color.rgb(10, 10, 14);
-    private final int CARD = Color.rgb(23, 23, 31);
-    private final int RED = Color.rgb(220, 35, 55);
+    private final int BACKGROUND = Color.rgb(7, 8, 13);
+    private final int CARD = Color.rgb(19, 21, 31);
+    private final int RED = Color.rgb(225, 35, 58);
     private final int WHITE = Color.WHITE;
-    private final int GREY = Color.rgb(165, 165, 175);
+    private final int GREY = Color.rgb(160, 165, 180);
+    private final int GOLD = Color.rgb(240, 190, 75);
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences(PREFS, MODE_PRIVATE);
+    }
+
+    private String today() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                .format(new Date());
+    }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
 
-        boolean registered = getPreferencesStore()
-                .getBoolean("registered", false);
-
-        if (registered) {
-            nickname = getPreferencesStore()
-                    .getString("nickname", "Hunter");
-
-            email = getPreferencesStore()
-                    .getString("email", "");
-
+        if (prefs().getBoolean("registered", false)) {
+            nickname = prefs().getString("nickname", "Hunter");
+            email = prefs().getString("email", "");
             showDashboard();
         } else {
             showRegistration();
         }
     }
 
-    private android.content.SharedPreferences getPreferencesStore() {
-        return getSharedPreferences(PREFS, MODE_PRIVATE);
-    }
-
-    // XP AND LEVEL SYSTEM
+    // XP AND LEVEL PROGRESSION
 
     private int getTotalXP() {
-        return getPreferencesStore().getInt("total_xp", 0);
+        return prefs().getInt("total_xp", 0);
+    }
+
+    private int xpNeededForLevel(int level) {
+        return 100 + ((level - 1) * 25);
     }
 
     private int getHunterLevel() {
-        return (getTotalXP() / 100) + 1;
+        int xp = getTotalXP();
+        int level = 1;
+
+        while (xp >= xpNeededForLevel(level)) {
+            xp -= xpNeededForLevel(level);
+            level++;
+        }
+        return level;
     }
 
-    private int getCurrentLevelXP() {
-        return getTotalXP() % 100;
+    private int getXPIntoLevel() {
+        int xp = getTotalXP();
+
+        for (int level = 1; level < getHunterLevel(); level++) {
+            xp -= xpNeededForLevel(level);
+        }
+        return xp;
+    }
+
+    private String getHunterRank() {
+        int level = getHunterLevel();
+
+        if (level >= 51) return "NATIONAL LEVEL";
+        if (level >= 41) return "S-RANK";
+        if (level >= 31) return "A-RANK";
+        if (level >= 21) return "B-RANK";
+        if (level >= 11) return "C-RANK";
+        if (level >= 6) return "D-RANK";
+        return "E-RANK";
     }
 
     private void awardXP(int amount) {
         int oldLevel = getHunterLevel();
-        int newTotal = getTotalXP() + amount;
-
-        getPreferencesStore().edit()
-                .putInt("total_xp", newTotal)
-                .apply();
+        prefs().edit().putInt("total_xp", getTotalXP() + amount).apply();
 
         int newLevel = getHunterLevel();
 
-        Toast.makeText(
-                this,
-                "+" + amount + " XP EARNED!",
-                Toast.LENGTH_LONG
-        ).show();
+        Toast.makeText(this, "+" + amount + " XP ACQUIRED",
+                Toast.LENGTH_LONG).show();
 
         if (newLevel > oldLevel) {
-            Toast.makeText(
-                    this,
-                    "LEVEL UP! YOU ARE NOW LEVEL " + newLevel,
-                    Toast.LENGTH_LONG
-            ).show();
+            Toast.makeText(this,
+                    "LEVEL UP! LEVEL " + newLevel + " — " + getHunterRank(),
+                    Toast.LENGTH_LONG).show();
         }
     }
 
-    // SCREEN SETUP
+    // RPG SCREEN DESIGN
 
     private void setupScreen() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BACKGROUND);
-        root.setPadding(20, 20, 20, 20);
-
+        root.setPadding(18, 12, 18, 12);
         setContentView(root);
+
+        AlphaAnimation entrance = new AlphaAnimation(0f, 1f);
+        entrance.setDuration(350);
+        root.startAnimation(entrance);
     }
 
     private ScrollView createScrollView() {
-        ScrollView scrollView = new ScrollView(this);
-        scrollView.setFillViewport(true);
-        return scrollView;
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        return scroll;
     }
 
     private LinearLayout createContent() {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(4, 10, 4, 20);
+        content.setPadding(3, 8, 3, 18);
         return content;
     }
 
     private void addScrollableContent(ScrollView scroll) {
-        root.addView(
-                scroll,
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        0,
-                        1
-                )
-        );
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                -1, 0, 1));
     }
-
-    // UI COMPONENTS
 
     private TextView text(String value, int size, int color) {
         TextView view = new TextView(this);
@@ -152,252 +162,169 @@ public class MainActivity extends Activity {
     }
 
     private TextView heading(String value) {
-        TextView view = text(value, 25, WHITE);
+        TextView view = text(value, 21, WHITE);
         view.setTypeface(null, Typeface.BOLD);
-        view.setPadding(0, 18, 0, 12);
+        view.setPadding(0, 19, 0, 10);
         return view;
     }
 
-    private EditText field(String hint, int inputType) {
-        EditText editText = new EditText(this);
-
-        editText.setHint(hint);
-        editText.setHintTextColor(GREY);
-        editText.setTextColor(WHITE);
-        editText.setTextSize(15);
-        editText.setSingleLine(true);
-        editText.setInputType(inputType);
-        editText.setPadding(15, 12, 15, 12);
-
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(CARD);
-        background.setCornerRadius(14);
-        background.setStroke(1, Color.rgb(65, 65, 75));
-
-        editText.setBackground(background);
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        params.setMargins(0, 8, 0, 8);
-        editText.setLayoutParams(params);
-
-        return editText;
+    private void space(LinearLayout layout, int height) {
+        View gap = new View(this);
+        layout.addView(gap, new LinearLayout.LayoutParams(1, height));
     }
 
-    private Button makeButton(String label) {
-        Button button = new Button(this);
-
-        button.setText(label);
-        button.setTextColor(WHITE);
-        button.setTextSize(14);
-        button.setAllCaps(false);
-
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(RED);
-        background.setCornerRadius(14);
-
-        button.setBackground(background);
-
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        params.setMargins(0, 12, 0, 12);
-        button.setLayoutParams(params);
-
-        return button;
-    }
-
-    private void addSpace(LinearLayout layout, int height) {
-        View space = new View(this);
-
-        layout.addView(
-                space,
-                new LinearLayout.LayoutParams(1, height)
-        );
+    private GradientDrawable panelBackground(int color, int stroke) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(color);
+        bg.setCornerRadius(18);
+        bg.setStroke(1, stroke);
+        return bg;
     }
 
     private LinearLayout makeCard() {
         LinearLayout card = new LinearLayout(this);
-
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(16, 14, 16, 14);
-
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(CARD);
-        background.setCornerRadius(18);
-        background.setStroke(1, Color.rgb(48, 48, 60));
-
-        card.setBackground(background);
+        card.setPadding(15, 14, 15, 14);
+        card.setBackground(panelBackground(CARD, Color.rgb(65, 35, 48)));
 
         LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        params.setMargins(0, 8, 0, 8);
+                new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, 7, 0, 7);
         card.setLayoutParams(params);
-
         return card;
     }
 
+    private Button makeButton(String label) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setTextColor(WHITE);
+        button.setTextSize(14);
+        button.setAllCaps(false);
+        button.setMinHeight(48);
+        button.setBackground(panelBackground(RED, RED));
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, 8, 0, 8);
+        button.setLayoutParams(params);
+        return button;
+    }
+
+    private EditText field(String hint, int type) {
+        EditText input = new EditText(this);
+        input.setHint(hint);
+        input.setHintTextColor(GREY);
+        input.setTextColor(WHITE);
+        input.setTextSize(15);
+        input.setSingleLine(true);
+        input.setInputType(type);
+        input.setPadding(14, 11, 14, 11);
+        input.setBackground(panelBackground(CARD, GREY));
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, 7, 0, 7);
+        input.setLayoutParams(params);
+        return input;
+    }
+
     private void addStatusCard(LinearLayout content) {
-        LinearLayout statusCard = makeCard();
+        LinearLayout card = makeCard();
 
-        statusCard.addView(heading("HUNTER STATUS"));
+        TextView label = text("HUNTER STATUS  //  " + getHunterRank(),
+                14, GOLD);
+        label.setTypeface(null, Typeface.BOLD);
+        card.addView(label);
 
-        statusCard.addView(text(
-                "LEVEL " + String.format("%02d", getHunterLevel()),
-                23,
-                RED
-        ));
+        TextView level = text("LEVEL " +
+                String.format(Locale.US, "%02d", getHunterLevel()),
+                30, RED);
+        level.setTypeface(null, Typeface.BOLD);
+        card.addView(level);
 
-        statusCard.addView(text(
-                "TOTAL XP: " + getTotalXP(),
-                15,
-                WHITE
-        ));
+        card.addView(text("TOTAL EXPERIENCE: " + getTotalXP() + " XP",
+                13, GREY));
 
-        statusCard.addView(text(
-                "XP: " + getCurrentLevelXP() + " / 100",
-                16,
-                WHITE
-        ));
+        int needed = xpNeededForLevel(getHunterLevel());
+        int current = getXPIntoLevel();
 
-        ProgressBar progress = new ProgressBar(
-                this,
-                null,
-                android.R.attr.progressBarStyleHorizontal
-        );
+        card.addView(text("NEXT LEVEL: " + current + " / " + needed + " XP",
+                14, WHITE));
 
-        progress.setMax(100);
-        progress.setProgress(getCurrentLevelXP());
+        ProgressBar progress = new ProgressBar(this, null,
+                android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(needed);
+        progress.setProgress(current);
+        card.addView(progress);
 
-        statusCard.addView(progress);
-        content.addView(statusCard);
+        content.addView(card);
     }
 
     // REGISTRATION
 
     private void showRegistration() {
         setupScreen();
-
         ScrollView scroll = createScrollView();
         LinearLayout content = createContent();
 
-        TextView logo = text("THE SYSTEM", 30, RED);
-        logo.setTypeface(null, Typeface.BOLD);
+        TextView logo = text("THE SYSTEM", 34, RED);
         logo.setGravity(Gravity.CENTER);
+        logo.setTypeface(null, Typeface.BOLD);
         content.addView(logo);
 
-        TextView subtitle = text(
-                "YOUR JOURNEY STARTS HERE",
-                12,
-                GREY
-        );
-
+        TextView subtitle = text("AWAKEN. TRAIN. ASCEND.",
+                12, GOLD);
         subtitle.setGravity(Gravity.CENTER);
         content.addView(subtitle);
 
-        addSpace(content, 35);
+        space(content, 25);
+        content.addView(heading("HUNTER REGISTRATION"));
+        content.addView(text("Create your identity to enter the system.",
+                14, GREY));
 
-        content.addView(heading("Hunter Registration"));
-
-        content.addView(text(
-                "Create your hunter account to begin.",
-                14,
-                GREY
-        ));
-
-        nicknameInput = field(
-                "Enter your nickname",
-                InputType.TYPE_CLASS_TEXT
-        );
-
-        emailInput = field(
-                "Enter your email",
+        EditText nick = field("Hunter nickname", InputType.TYPE_CLASS_TEXT);
+        EditText mail = field("Email address",
                 InputType.TYPE_CLASS_TEXT |
-                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-        );
-
-        passwordInput = field(
-                "Create password",
+                InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        EditText pass = field("Create password (8 characters minimum)",
                 InputType.TYPE_CLASS_TEXT |
-                InputType.TYPE_TEXT_VARIATION_PASSWORD
-        );
+                InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
-        content.addView(nicknameInput);
-        content.addView(emailInput);
-        content.addView(passwordInput);
+        content.addView(nick);
+        content.addView(mail);
+        content.addView(pass);
 
-        Button continueButton = makeButton("CONTINUE");
+        Button next = makeButton("AWAKEN AS A HUNTER");
+        next.setOnClickListener(v -> {
+            String n = nick.getText().toString().trim();
+            String e = mail.getText().toString().trim();
+            String p = pass.getText().toString();
 
-        continueButton.setOnClickListener(v -> {
-
-            String enteredNickname =
-                    nicknameInput.getText().toString().trim();
-
-            String enteredEmail =
-                    emailInput.getText().toString().trim();
-
-            String enteredPassword =
-                    passwordInput.getText().toString();
-
-            if (enteredNickname.isEmpty()
-                    || enteredEmail.isEmpty()
-                    || enteredPassword.isEmpty()) {
-
-                Toast.makeText(
-                        this,
-                        "Please complete all fields.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
+            if (n.isEmpty() || e.isEmpty() || p.isEmpty()) {
+                toast("Complete all fields first.");
+                return;
+            }
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(e).matches()) {
+                toast("Enter a valid email address.");
+                return;
+            }
+            if (p.length() < 8) {
+                toast("Password must contain at least 8 characters.");
                 return;
             }
 
-            if (!android.util.Patterns.EMAIL_ADDRESS
-                    .matcher(enteredEmail).matches()) {
+            nickname = n;
+            email = e;
 
-                Toast.makeText(
-                        this,
-                        "Enter a valid email address.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
-                return;
-            }
-
-            if (enteredPassword.length() < 8) {
-                Toast.makeText(
-                        this,
-                        "Password must contain at least 8 characters.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
-                return;
-            }
-
-            nickname = enteredNickname;
-            email = enteredEmail;
-
-            getPreferencesStore().edit()
-                    .putString("nickname", nickname)
-                    .putString("email", email)
+            prefs().edit()
+                    .putString("nickname", n)
+                    .putString("email", e)
                     .apply();
 
             showAssessment();
         });
 
-        content.addView(continueButton);
-
+        content.addView(next);
         scroll.addView(content);
         addScrollableContent(scroll);
     }
@@ -406,154 +333,89 @@ public class MainActivity extends Activity {
 
     private void showAssessment() {
         setupScreen();
-
         ScrollView scroll = createScrollView();
         LinearLayout content = createContent();
 
-        content.addView(heading("Hunter Assessment"));
+        content.addView(heading("INITIAL HUNTER ASSESSMENT"));
+        content.addView(text("Your starting profile helps set training difficulty.",
+                14, GREY));
 
-        content.addView(text(
-                "Tell us about your current fitness level.",
-                14,
-                GREY
-        ));
-
-        ageInput = field(
-                "Age",
-                InputType.TYPE_CLASS_NUMBER
-        );
-
-        heightInput = field(
-                "Height in centimetres",
-                InputType.TYPE_CLASS_NUMBER
-        );
-
-        weightInput = field(
-                "Weight in kilograms",
+        EditText age = field("Age", InputType.TYPE_CLASS_NUMBER);
+        EditText height = field("Height in centimetres",
+                InputType.TYPE_CLASS_NUMBER);
+        EditText weight = field("Weight in kilograms",
                 InputType.TYPE_CLASS_NUMBER |
-                InputType.TYPE_NUMBER_FLAG_DECIMAL
-        );
+                InputType.TYPE_NUMBER_FLAG_DECIMAL);
 
-        content.addView(ageInput);
-        content.addView(heightInput);
-        content.addView(weightInput);
+        content.addView(age);
+        content.addView(height);
+        content.addView(weight);
 
-        content.addView(heading("Current Fitness Level"));
-
-        String[] fitnessLevels = {
-                "Beginner",
-                "Intermediate",
-                "Advanced"
-        };
-
+        content.addView(heading("CURRENT FITNESS LEVEL"));
+        String[] fitness = {"Beginner", "Intermediate", "Advanced"};
         final String[] selectedFitness = {"Beginner"};
 
-        for (String level : fitnessLevels) {
-            Button option = makeButton(level);
-
-            option.setOnClickListener(v -> {
-                selectedFitness[0] = level;
-
-                Toast.makeText(
-                        this,
-                        "Selected: " + level,
-                        Toast.LENGTH_SHORT
-                ).show();
+        for (String option : fitness) {
+            Button b = makeButton(option);
+            b.setOnClickListener(v -> {
+                selectedFitness[0] = option;
+                toast("Fitness level: " + option);
             });
-
-            content.addView(option);
+            content.addView(b);
         }
 
-        content.addView(heading("Main Fitness Goal"));
-
-        String[] goals = {
-                "Build Strength",
-                "Lose Weight",
-                "Improve Endurance",
-                "Overall Fitness"
-        };
-
+        content.addView(heading("PRIMARY OBJECTIVE"));
+        String[] goals = {"Build Strength", "Lose Weight",
+                "Improve Endurance", "Overall Fitness"};
         final String[] selectedGoal = {"Overall Fitness"};
 
-        for (String goal : goals) {
-            Button option = makeButton(goal);
-
-            option.setOnClickListener(v -> {
-                selectedGoal[0] = goal;
-
-                Toast.makeText(
-                        this,
-                        "Selected: " + goal,
-                        Toast.LENGTH_SHORT
-                ).show();
+        for (String option : goals) {
+            Button b = makeButton(option);
+            b.setOnClickListener(v -> {
+                selectedGoal[0] = option;
+                toast("Goal: " + option);
             });
-
-            content.addView(option);
+            content.addView(b);
         }
 
-        Button finishButton = makeButton(
-                "COMPLETE ASSESSMENT"
-        );
-
-        finishButton.setOnClickListener(v -> {
-
-            String age = ageInput.getText().toString().trim();
-            String height = heightInput.getText().toString().trim();
-            String weight = weightInput.getText().toString().trim();
-
-            if (age.isEmpty()
-                    || height.isEmpty()
-                    || weight.isEmpty()) {
-
-                Toast.makeText(
-                        this,
-                        "Please complete your assessment.",
-                        Toast.LENGTH_SHORT
-                ).show();
-
-                return;
-            }
-
+        Button finish = makeButton("COMPLETE ASSESSMENT");
+        finish.setOnClickListener(v -> {
             try {
-                int ageValue = Integer.parseInt(age);
-                double heightValue = Double.parseDouble(height);
-                double weightValue = Double.parseDouble(weight);
+                String a = age.getText().toString().trim();
+                String h = height.getText().toString().trim();
+                String w = weight.getText().toString().trim();
 
-                if (ageValue < 13 || ageValue > 100
-                        || heightValue < 100 || heightValue > 250
-                        || weightValue < 25 || weightValue > 350) {
-
-                    Toast.makeText(
-                            this,
-                            "Please enter realistic assessment values.",
-                            Toast.LENGTH_SHORT
-                    ).show();
-
+                if (a.isEmpty() || h.isEmpty() || w.isEmpty()) {
+                    toast("Complete all assessment fields.");
                     return;
                 }
 
-                getPreferencesStore().edit()
-                        .putString("age", age)
-                        .putString("height", height)
-                        .putString("weight", weight)
+                int av = Integer.parseInt(a);
+                double hv = Double.parseDouble(h);
+                double wv = Double.parseDouble(w);
+
+                if (av < 13 || av > 100 || hv < 100 || hv > 250
+                        || wv < 25 || wv > 350) {
+                    toast("Check your assessment values.");
+                    return;
+                }
+
+                prefs().edit()
+                        .putString("age", a)
+                        .putString("height", h)
+                        .putString("weight", w)
                         .putString("fitness_level", selectedFitness[0])
                         .putString("goal", selectedGoal[0])
                         .putBoolean("registered", true)
                         .apply();
 
                 showDashboard();
-
-            } catch (NumberFormatException e) {
-                Toast.makeText(
-                        this,
-                        "Please enter valid numbers.",
-                        Toast.LENGTH_SHORT
-                ).show();
+            } catch (NumberFormatException ex) {
+                toast("Enter valid numbers.");
             }
         });
 
-        content.addView(finishButton);
-
+        content.addView(finish);
         scroll.addView(content);
         addScrollableContent(scroll);
     }
@@ -562,102 +424,108 @@ public class MainActivity extends Activity {
 
     private void showDashboard() {
         setupScreen();
-
         ScrollView scroll = createScrollView();
         LinearLayout content = createContent();
 
         content.addView(heading("THE SYSTEM"));
-
-        content.addView(text(
-                "WELCOME BACK, HUNTER " + nickname.toUpperCase(),
-                16,
-                GREY
-        ));
-
-        addSpace(content, 15);
+        content.addView(text("WELCOME BACK, HUNTER " +
+                nickname.toUpperCase(Locale.US), 14, GREY));
 
         addStatusCard(content);
 
-        content.addView(heading("DAILY QUESTS"));
+        LinearLayout mission = makeCard();
+        mission.addView(text("DAILY HUNT", 13, GOLD));
+        mission.addView(text("A new training mission awaits.",
+                18, WHITE));
+        mission.addView(text("Complete today's workout to claim 15 XP.",
+                13, GREY));
+        content.addView(mission);
 
-        addQuest(content, "Complete a workout", "Earn 50 XP");
-        addQuest(content, "Stay hydrated", "Earn 20 XP");
-        addQuest(content, "Complete daily movement", "Earn 30 XP");
+        content.addView(heading("SYSTEM QUESTS"));
+        addQuest(content, "Complete today's workout",
+                prefs().getString("completed_date", "").equals(today())
+                        ? "COMPLETED" : "REWARD: 15 XP");
 
-        content.addView(heading("TRAINING PROGRAMMES"));
+        addQuest(content, "Maintain your training streak",
+                "Current streak: " +
+                prefs().getInt("streak", 0) + " days");
 
-        addProgramme(
-                content,
-                "STRENGTH",
-                "Build strength and muscle."
-        );
+        addQuest(content, "Hunter rank",
+                "Current designation: " + getHunterRank());
 
-        addProgramme(
-                content,
-                "ENDURANCE",
-                "Improve stamina and performance."
-        );
+        content.addView(heading("TRAINING GATES"));
 
-        addProgramme(
-                content,
-                "WEIGHT LOSS",
-                "Work towards a healthier body."
-        );
+        addProgramme(content, "STRENGTH GATE",
+                "Build power through resistance training.");
+        addProgramme(content, "ENDURANCE GATE",
+                "Improve stamina and conditioning.");
+        addProgramme(content, "AGILITY GATE",
+                "Improve control, balance and movement.");
 
-        content.addView(heading("YOUR NEXT MISSION"));
-
-        LinearLayout missionCard = makeCard();
-
-        missionCard.addView(text(
-                "Your journey as a hunter has begun.",
-                16,
-                WHITE
-        ));
-
-        missionCard.addView(text(
-                "Complete workouts to earn XP and level up.",
-                13,
-                GREY
-        ));
-
-        content.addView(missionCard);
-
-        Button workoutButton = makeButton("ENTER WORKOUT CENTRE");
-
-        workoutButton.setOnClickListener(v -> showWorkout());
-
-        content.addView(workoutButton);
+        Button enter = makeButton("ENTER TODAY'S DUNGEON");
+        enter.setOnClickListener(v -> showWorkout());
+        content.addView(enter);
 
         scroll.addView(content);
         addScrollableContent(scroll);
-
         addNavigation();
     }
 
-    private void addQuest(
-            LinearLayout parent,
-            String title,
-            String reward
-    ) {
+    private void addQuest(LinearLayout parent, String name, String reward) {
         LinearLayout card = makeCard();
-
-        card.addView(text(title, 16, WHITE));
+        card.addView(text(name, 15, WHITE));
         card.addView(text(reward, 13, RED));
-
         parent.addView(card);
     }
 
-    private void addProgramme(
-            LinearLayout parent,
-            String title,
-            String description
-    ) {
+    private void addProgramme(LinearLayout parent,
+                              String name, String description) {
         LinearLayout card = makeCard();
-
-        card.addView(text(title, 18, RED));
+        card.addView(text(name, 16, GOLD));
         card.addView(text(description, 13, GREY));
-
         parent.addView(card);
+    }
+
+    // DAILY WORKOUT GENERATOR
+
+    private String[][] getWorkoutPool() {
+        return new String[][] {
+            {"Push-ups", "Bodyweight Squats", "Plank", "Jumping Jacks"},
+            {"Lunges", "Incline Push-ups", "Glute Bridges", "Mountain Climbers"},
+            {"High Knees", "Wall Sit", "Knee Push-ups", "Standing Calf Raises"},
+            {"Reverse Lunges", "Pike Push-ups", "Dead Bug", "Burpees"}
+        };
+    }
+
+    private int getDailyWorkoutIndex() {
+        try {
+            java.text.SimpleDateFormat format =
+                    new java.text.SimpleDateFormat("yyyyMMdd", Locale.US);
+            return (int) (Long.parseLong(format.format(new Date())) % 4);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private int getWorkoutSets() {
+        return Math.min(3 + ((getHunterLevel() - 1) / 5), 8);
+    }
+
+    private int getWorkoutReps() {
+        return Math.min(8 + ((getHunterLevel() - 1) * 2), 30);
+    }
+
+    private int getWorkoutDuration() {
+        return Math.min(20 + ((getHunterLevel() - 1) * 5), 90);
+    }
+
+    private String getExerciseDetails(String name) {
+        if (name.equals("Plank") || name.equals("Wall Sit")) {
+            return getWorkoutSets() + " sets × " +
+                    getWorkoutDuration() + " seconds";
+        }
+        return getWorkoutSets() + " sets × " +
+                getWorkoutReps() + " reps";
     }
 
     // WORKOUT CENTRE
@@ -668,168 +536,330 @@ public class MainActivity extends Activity {
         ScrollView scroll = createScrollView();
         LinearLayout content = createContent();
 
-        content.addView(heading("WORKOUT CENTRE"));
+        content.addView(heading("DAILY DUNGEON"));
+        content.addView(text("HUNTER TRAINING MISSION", 13, GOLD));
 
-        content.addView(text(
-                "YOUR DAILY TRAINING MISSION",
-                13,
-                RED
-        ));
+        String completedDate =
+                prefs().getString("completed_date", "");
 
-        addSpace(content, 10);
+        boolean alreadyCompleted = completedDate.equals(today());
 
-        LinearLayout rewardCard = makeCard();
-
-        rewardCard.addView(text(
-                "WORKOUT REWARD",
-                16,
-                GREY
-        ));
-
-        rewardCard.addView(text(
-                "+" + WORKOUT_XP + " XP",
-                28,
-                RED
-        ));
-
-        rewardCard.addView(text(
-                "Complete all four exercises to claim your reward.",
-                13,
-                WHITE
-        ));
-
-        content.addView(rewardCard);
+        LinearLayout reward = makeCard();
+        reward.addView(text("MISSION REWARD", 13, GREY));
+        reward.addView(text("+" + WORKOUT_XP + " XP", 30, RED));
+        reward.addView(text(
+                "Difficulty increases as your Hunter level rises.",
+                13, WHITE));
+        content.addView(reward);
 
         content.addView(heading("TODAY'S EXERCISES"));
 
-        CheckBox pushUps = createExercise(
-                "Push-ups",
-                "3 sets × 10 reps"
-        );
+        String[] exercises = getWorkoutPool()[getDailyWorkoutIndex()];
+        int sets = getWorkoutSets();
 
-        CheckBox squats = createExercise(
-                "Bodyweight Squats",
-                "3 sets × 15 reps"
-        );
+        content.addView(text(
+                "DIFFICULTY: LEVEL " + getHunterLevel(),
+                13, GOLD));
 
-        CheckBox plank = createExercise(
-                "Plank",
-                "3 sets × 30 seconds"
-        );
+        ProgressBar overallProgress = new ProgressBar(
+                this, null,
+                android.R.attr.progressBarStyleHorizontal);
+        overallProgress.setMax(exercises.length * sets);
+        content.addView(overallProgress);
 
-        CheckBox jumpingJacks = createExercise(
-                "Jumping Jacks",
-                "3 sets × 20 reps"
-        );
+        TextView progressLabel = text(
+                "0 / " + (exercises.length * sets) + " SETS COMPLETED",
+                13, GREY);
+        content.addView(progressLabel);
 
-        content.addView(pushUps);
-        content.addView(squats);
-        content.addView(plank);
-        content.addView(jumpingJacks);
+        int[] totalLogged = {0};
 
-        TextView instruction = text(
-                "Tick each exercise after completing it.",
-                13,
-                GREY
-        );
+        for (int i = 0; i < exercises.length; i++) {
+            final int exerciseIndex = i;
+            String exerciseName = exercises[i];
 
-        instruction.setPadding(0, 15, 0, 10);
-        content.addView(instruction);
+            LinearLayout card = makeCard();
 
-        Button completeButton = makeButton(
-                "COMPLETE WORKOUT"
-        );
+            TextView name = text(
+                    "◆ " + exerciseName.toUpperCase(Locale.US),
+                    17, RED);
+            name.setTypeface(null, Typeface.BOLD);
+            card.addView(name);
 
-        completeButton.setOnClickListener(v -> {
+            card.addView(text(
+                    getExerciseDetails(exerciseName),
+                    13, GREY));
 
-            boolean allCompleted =
-                    pushUps.isChecked()
-                    && squats.isChecked()
-                    && plank.isChecked()
-                    && jumpingJacks.isChecked();
+            TextView demonstration = text(
+                    getExerciseStep(exerciseName, 0),
+                    14, WHITE);
+            demonstration.setPadding(0, 12, 0, 12);
+            card.addView(demonstration);
 
-            if (!allCompleted) {
-                Toast.makeText(
-                        this,
-                        "Complete all four exercises first.",
-                        Toast.LENGTH_SHORT
-                ).show();
+            Button demoButton = makeButton("SHOW NEXT MOVEMENT STEP");
+            final int[] step = {0};
 
+            demoButton.setOnClickListener(v -> {
+                step[0] = (step[0] + 1) % 3;
+                demonstration.setText(
+                        getExerciseStep(exerciseName, step[0]));
+                demonstration.animate().alpha(0.3f).setDuration(100)
+                        .withEndAction(() ->
+                                demonstration.animate().alpha(1f)
+                                        .setDuration(180).start())
+                        .start();
+            });
+
+            card.addView(demoButton);
+
+            int savedSets = prefs().getInt(
+                    "sets_" + today() + "_" + i, 0);
+
+            final int[] completedSets = {
+                    Math.min(savedSets, sets)
+            };
+
+            totalLogged[0] += completedSets[0];
+
+            TextView setLabel = text(
+                    "SETS COMPLETED: " + completedSets[0] + " / " + sets,
+                    14, WHITE);
+            card.addView(setLabel);
+
+            ProgressBar exerciseProgress = new ProgressBar(
+                    this, null,
+                    android.R.attr.progressBarStyleHorizontal);
+            exerciseProgress.setMax(sets);
+            exerciseProgress.setProgress(completedSets[0]);
+            card.addView(exerciseProgress);
+
+            Button logSet = makeButton("LOG COMPLETED SET");
+            logSet.setEnabled(!alreadyCompleted &&
+                    completedSets[0] < sets);
+
+            logSet.setOnClickListener(v -> {
+                if (completedSets[0] >= sets) return;
+
+                completedSets[0]++;
+
+                prefs().edit()
+                        .putInt("sets_" + today() + "_" +
+                                exerciseIndex, completedSets[0])
+                        .apply();
+
+                setLabel.setText(
+                        "SETS COMPLETED: " +
+                        completedSets[0] + " / " + sets);
+
+                exerciseProgress.setProgress(completedSets[0]);
+
+                totalLogged[0]++;
+                overallProgress.setProgress(totalLogged[0]);
+
+                progressLabel.setText(
+                        totalLogged[0] + " / " +
+                        (exercises.length * sets) +
+                        " SETS COMPLETED");
+
+                if (completedSets[0] >= sets) {
+                    logSet.setText("EXERCISE CLEARED");
+                    logSet.setEnabled(false);
+                    toast(exerciseName + " completed!");
+                }
+            });
+
+            card.addView(logSet);
+            content.addView(card);
+        }
+
+        overallProgress.setProgress(totalLogged[0]);
+        progressLabel.setText(
+                totalLogged[0] + " / " +
+                (exercises.length * sets) + " SETS COMPLETED");
+
+        Button complete = makeButton(
+                alreadyCompleted
+                        ? "TODAY'S MISSION CLEARED"
+                        : "CLAIM MISSION REWARD");
+
+        complete.setEnabled(!alreadyCompleted);
+
+        complete.setOnClickListener(v -> {
+            int required = exercises.length * sets;
+
+            if (totalLogged[0] < required) {
+                toast("Complete every set before claiming your reward.");
                 return;
             }
 
+            if (prefs().getString("completed_date", "")
+                    .equals(today())) {
+                toast("Today's reward has already been claimed.");
+                return;
+            }
+
+            recordWorkout();
+
+            prefs().edit()
+                    .putString("completed_date", today())
+                    .apply();
+
             awardXP(WORKOUT_XP);
 
-            completeButton.setEnabled(false);
-            completeButton.setText("WORKOUT COMPLETED");
+            complete.setText("MISSION CLEARED");
+            complete.setEnabled(false);
 
-            pushUps.setEnabled(false);
-            squats.setEnabled(false);
-            plank.setEnabled(false);
-            jumpingJacks.setEnabled(false);
-
-            completeButton.setBackgroundColor(
-                    Color.rgb(65, 65, 75)
-            );
-
-            TextView success = text(
+            content.addView(text(
                     "MISSION COMPLETE! +" + WORKOUT_XP + " XP",
-                    18,
-                    RED
-            );
+                    21, GOLD));
 
-            success.setTypeface(null, Typeface.BOLD);
-            content.addView(success);
+            content.addView(text(
+                    "HUNTER LEVEL: " + getHunterLevel() +
+                    "  |  RANK: " + getHunterRank(),
+                    15, WHITE));
 
-            TextView updatedLevel = text(
-                    "CURRENT LEVEL: " + getHunterLevel(),
-                    16,
-                    WHITE
-            );
-
-            content.addView(updatedLevel);
-
+            toast("Daily dungeon cleared!");
         });
 
-        content.addView(completeButton);
+        content.addView(complete);
 
         scroll.addView(content);
         addScrollableContent(scroll);
-
         addNavigation();
     }
 
-    private CheckBox createExercise(
-            String exerciseName,
-            String details
-    ) {
-        CheckBox checkBox = new CheckBox(this);
+    // EXERCISE MOVEMENT INSTRUCTIONS
 
-        checkBox.setText(exerciseName + "\n" + details);
-        checkBox.setTextColor(WHITE);
-        checkBox.setTextSize(16);
-        checkBox.setPadding(10, 12, 10, 12);
-        checkBox.setButtonTintList(
-                android.content.res.ColorStateList.valueOf(RED)
-        );
+    private String getExerciseStep(String exercise, int step) {
+        String[][] instructions = {
+            {
+                "START: Place your hands shoulder-width apart. Keep your body straight.",
+                "LOWER: Bend your elbows and lower your chest under control.",
+                "PUSH: Press through your hands and return to the starting position."
+            },
+            {
+                "START: Stand upright with feet around shoulder-width apart.",
+                "LOWER: Bend your knees and push your hips backwards.",
+                "RISE: Push through your feet and return to standing."
+            },
+            {
+                "START: Place your forearms on the floor and extend your legs.",
+                "HOLD: Keep your body straight and tighten your core.",
+                "FINISH: Lower your knees carefully when your time is complete."
+            },
+            {
+                "START: Stand upright with arms by your sides.",
+                "OPEN: Jump your feet apart while raising your arms overhead.",
+                "CLOSE: Jump back to the starting position."
+            },
+            {
+                "START: Stand upright with feet apart.",
+                "STEP: Move one foot backwards and lower your body.",
+                "RETURN: Push through your front foot and stand upright."
+            },
+            {
+                "START: Place your hands on a stable elevated surface.",
+                "LOWER: Bend your elbows and bring your chest towards the surface.",
+                "PUSH: Extend your arms and return to the starting position."
+            },
+            {
+                "START: Lie on your back with knees bent.",
+                "LIFT: Raise your hips while keeping your shoulders on the floor.",
+                "LOWER: Return your hips to the floor slowly."
+            },
+            {
+                "START: Begin in a strong plank position.",
+                "DRIVE: Bring one knee towards your chest.",
+                "SWITCH: Alternate legs in a controlled movement."
+            },
+            {
+                "START: Stand upright with feet hip-width apart.",
+                "LIFT: Raise your knees alternately towards your waist.",
+                "CONTINUE: Keep a steady rhythm and land softly."
+            },
+            {
+                "START: Stand with your back against a wall.",
+                "LOWER: Slide down until your knees are bent comfortably.",
+                "HOLD: Keep your back against the wall and maintain the position."
+            },
+            {
+                "START: Kneel on the floor and place hands shoulder-width apart.",
+                "LOWER: Bend your elbows and lower your chest carefully.",
+                "PUSH: Press back up while keeping your body aligned."
+            },
+            {
+                "START: Stand with feet hip-width apart.",
+                "RAISE: Lift your heels and rise onto the balls of your feet.",
+                "LOWER: Slowly bring your heels back down."
+            },
+            {
+                "START: Stand upright with your feet together.",
+                "STEP: Step one foot backwards and lower into a lunge.",
+                "RETURN: Push through the front foot and switch sides."
+            },
+            {
+                "START: Begin in a downward-facing position with hips raised.",
+                "LOWER: Bend your elbows and bring your head towards the floor.",
+                "PUSH: Press back up while maintaining control."
+            },
+            {
+                "START: Lie on your back with arms raised and knees bent.",
+                "EXTEND: Slowly extend the opposite arm and leg.",
+                "RETURN: Bring them back and alternate sides."
+            },
+            {
+                "START: Stand upright with feet shoulder-width apart.",
+                "LOWER: Place hands on the floor and step or jump backwards.",
+                "RETURN: Bring your feet forward and stand up carefully."
+            }
+        };
 
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(CARD);
-        background.setCornerRadius(14);
-        background.setStroke(1, Color.rgb(48, 48, 60));
+        String[] names = {
+            "Push-ups", "Bodyweight Squats", "Plank",
+            "Jumping Jacks", "Lunges", "Incline Push-ups",
+            "Glute Bridges", "Mountain Climbers", "High Knees",
+            "Wall Sit", "Knee Push-ups", "Standing Calf Raises",
+            "Reverse Lunges", "Pike Push-ups", "Dead Bug", "Burpees"
+        };
 
-        checkBox.setBackground(background);
+        for (int i = 0; i < names.length; i++) {
+            if (names[i].equals(exercise)) {
+                return instructions[i][step];
+            }
+        }
 
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+        return "Move slowly, maintain control and stop if you feel pain.";
+    }
 
-        params.setMargins(0, 8, 0, 8);
-        checkBox.setLayoutParams(params);
+    // WORKOUT HISTORY AND STREAK
 
-        return checkBox;
+    private void recordWorkout() {
+        String lastDate = prefs().getString("last_workout_date", "");
+        int streak = prefs().getInt("streak", 0);
+
+        Calendar yesterday = Calendar.getInstance();
+        yesterday.add(Calendar.DAY_OF_YEAR, -1);
+
+        String yesterdayString =
+                new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                        .format(yesterday.getTime());
+
+        if (lastDate.equals(yesterdayString)) {
+            streak++;
+        } else if (!lastDate.equals(today())) {
+            streak = 1;
+        }
+
+        String history = prefs().getString("workout_history", "");
+        String entry = today() + " - Daily workout - 15 XP\n";
+
+        prefs().edit()
+                .putString("last_workout_date", today())
+                .putInt("streak", streak)
+                .putInt("workout_count",
+                        prefs().getInt("workout_count", 0) + 1)
+                .putString("workout_history", entry + history)
+                .apply();
     }
 
     // HUNTER PROFILE
@@ -843,195 +873,116 @@ public class MainActivity extends Activity {
         content.addView(heading("HUNTER PROFILE"));
 
         content.addView(text(
-                "HUNTER " + nickname.toUpperCase(),
-                22,
-                RED
-        ));
+                "HUNTER " + nickname.toUpperCase(Locale.US),
+                22, RED));
 
-        content.addView(text(email, 14, GREY));
+        content.addView(text(email, 13, GREY));
 
         addStatusCard(content);
 
-        content.addView(heading("RPG ATTRIBUTES"));
+        LinearLayout stats = makeCard();
+        stats.addView(text("HUNTER RECORD", 15, GOLD));
+        stats.addView(text(
+                "WORKOUTS COMPLETED: " +
+                prefs().getInt("workout_count", 0),
+                14, WHITE));
+        stats.addView(text(
+                "CURRENT STREAK: " +
+                prefs().getInt("streak", 0) + " DAYS",
+                14, WHITE));
+        stats.addView(text(
+                "TOTAL EXPERIENCE: " + getTotalXP() + " XP",
+                14, WHITE));
+        content.addView(stats);
 
-        addAttribute(content, "STRENGTH", 10);
-        addAttribute(content, "AGILITY", 10);
-        addAttribute(content, "VITALITY", 10);
-        addAttribute(content, "ENDURANCE", 10);
+        content.addView(heading("WORKOUT HISTORY"));
+
+        String history = prefs().getString(
+                "workout_history", "");
+
+        LinearLayout historyCard = makeCard();
+
+        historyCard.addView(text(
+                history.isEmpty()
+                        ? "No completed workouts yet."
+                        : history,
+                13, WHITE));
+
+        content.addView(historyCard);
 
         content.addView(heading("FITNESS ASSESSMENT"));
 
-        LinearLayout assessmentCard = makeCard();
+        LinearLayout assessment = makeCard();
 
-        addInfo(
-                assessmentCard,
-                "Age",
-                getSavedValue("age")
-        );
+        addInfo(assessment, "Age", saved("age"));
+        addInfo(assessment, "Height", saved("height") + " cm");
+        addInfo(assessment, "Weight", saved("weight") + " kg");
+        addInfo(assessment, "Fitness level", saved("fitness_level"));
+        addInfo(assessment, "Goal", saved("goal"));
 
-        addInfo(
-                assessmentCard,
-                "Height",
-                getSavedValue("height") + " cm"
-        );
+        content.addView(assessment);
 
-        addInfo(
-                assessmentCard,
-                "Weight",
-                getSavedValue("weight") + " kg"
-        );
-
-        addInfo(
-                assessmentCard,
-                "Fitness Level",
-                getSavedValue("fitness_level")
-        );
-
-        addInfo(
-                assessmentCard,
-                "Main Goal",
-                getSavedValue("goal")
-        );
-
-        content.addView(assessmentCard);
-
-        Button editButton = makeButton(
-                "EDIT FITNESS ASSESSMENT"
-        );
-
-        editButton.setOnClickListener(v -> showAssessment());
-
-        content.addView(editButton);
+        Button edit = makeButton("EDIT FITNESS ASSESSMENT");
+        edit.setOnClickListener(v -> showAssessment());
+        content.addView(edit);
 
         scroll.addView(content);
         addScrollableContent(scroll);
-
         addNavigation();
     }
 
-    private void addAttribute(
-            LinearLayout parent,
-            String name,
-            int value
-    ) {
-        LinearLayout card = makeCard();
-
-        TextView title = text(
-                name + "     " + value,
-                15,
-                WHITE
-        );
-
-        title.setTypeface(null, Typeface.BOLD);
-        card.addView(title);
-
-        ProgressBar bar = new ProgressBar(
-                this,
-                null,
-                android.R.attr.progressBarStyleHorizontal
-        );
-
-        bar.setMax(100);
-        bar.setProgress(value);
-
-        card.addView(bar);
-        parent.addView(card);
+    private void addInfo(LinearLayout parent,
+                         String label, String value) {
+        TextView line = text(label + ": " + value, 14, WHITE);
+        line.setPadding(0, 6, 0, 6);
+        parent.addView(line);
     }
 
-    private void addInfo(
-            LinearLayout parent,
-            String label,
-            String value
-    ) {
-        TextView info = text(
-                label + ": " + value,
-                14,
-                WHITE
-        );
-
-        info.setPadding(0, 7, 0, 7);
-        parent.addView(info);
-    }
-
-    private String getSavedValue(String key) {
-        return getPreferencesStore().getString(
-                key,
-                "Not provided"
-        );
+    private String saved(String key) {
+        return prefs().getString(key, "Not provided");
     }
 
     // BOTTOM NAVIGATION
 
     private void addNavigation() {
-        LinearLayout navigation = new LinearLayout(this);
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setGravity(Gravity.CENTER);
+        nav.setBackground(panelBackground(CARD, RED));
 
-        navigation.setOrientation(LinearLayout.HORIZONTAL);
-        navigation.setGravity(Gravity.CENTER);
-        navigation.setBackgroundColor(CARD);
+        String[] labels = {"HOME", "DUNGEON", "HUNTER"};
 
-        Button homeButton = new Button(this);
+        for (String label : labels) {
+            Button button = new Button(this);
+            button.setText(label);
+            button.setTextColor(WHITE);
+            button.setTextSize(12);
+            button.setAllCaps(false);
 
-        homeButton.setText("HOME");
-        homeButton.setTextColor(WHITE);
-        homeButton.setAllCaps(false);
-        homeButton.setOnClickListener(v -> showDashboard());
+            button.setOnClickListener(v -> {
+                if (label.equals("HOME")) {
+                    showDashboard();
+                } else if (label.equals("DUNGEON")) {
+                    showWorkout();
+                } else {
+                    showProfile();
+                }
+            });
 
-        Button workoutButton = new Button(this);
+            nav.addView(button, new LinearLayout.LayoutParams(
+                    0, -2, 1));
+        }
 
-        workoutButton.setText("WORKOUT");
-        workoutButton.setTextColor(WHITE);
-        workoutButton.setAllCaps(false);
-        workoutButton.setOnClickListener(v -> showWorkout());
-
-        Button profileButton = new Button(this);
-
-        profileButton.setText("PROFILE");
-        profileButton.setTextColor(WHITE);
-        profileButton.setAllCaps(false);
-        profileButton.setOnClickListener(v -> showProfile());
-
-        LinearLayout.LayoutParams buttonParams =
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1
-                );
-
-        navigation.addView(
-                homeButton,
-                new LinearLayout.LayoutParams(
-                        buttonParams.width,
-                        buttonParams.height,
-                        buttonParams.weight
-                )
-        );
-
-        navigation.addView(
-                workoutButton,
-                new LinearLayout.LayoutParams(
-                        buttonParams.width,
-                        buttonParams.height,
-                        buttonParams.weight
-                )
-        );
-
-        navigation.addView(
-                profileButton,
-                new LinearLayout.LayoutParams(
-                        buttonParams.width,
-                        buttonParams.height,
-                        buttonParams.weight
-                )
-        );
-
-        root.addView(navigation);
+        root.addView(nav);
     }
 
-    // BACK BUTTON
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
 
     @Override
     public void onBackPressed() {
-        if (getPreferencesStore().getBoolean("registered", false)) {
+        if (prefs().getBoolean("registered", false)) {
             showDashboard();
         } else {
             showRegistration();
