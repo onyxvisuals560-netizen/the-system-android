@@ -10,6 +10,7 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -20,6 +21,7 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
 
     private static final String PREFS = "TheSystemPrefs";
+    private static final int WORKOUT_XP = 50;
 
     private LinearLayout root;
 
@@ -64,6 +66,45 @@ public class MainActivity extends Activity {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
 
+    // XP AND LEVEL SYSTEM
+
+    private int getTotalXP() {
+        return getPreferencesStore().getInt("total_xp", 0);
+    }
+
+    private int getHunterLevel() {
+        return (getTotalXP() / 100) + 1;
+    }
+
+    private int getCurrentLevelXP() {
+        return getTotalXP() % 100;
+    }
+
+    private void awardXP(int amount) {
+        int oldLevel = getHunterLevel();
+        int newTotal = getTotalXP() + amount;
+
+        getPreferencesStore().edit()
+                .putInt("total_xp", newTotal)
+                .apply();
+
+        int newLevel = getHunterLevel();
+
+        Toast.makeText(
+                this,
+                "+" + amount + " XP EARNED!",
+                Toast.LENGTH_LONG
+        ).show();
+
+        if (newLevel > oldLevel) {
+            Toast.makeText(
+                    this,
+                    "LEVEL UP! YOU ARE NOW LEVEL " + newLevel,
+                    Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
     // SCREEN SETUP
 
     private void setupScreen() {
@@ -99,7 +140,7 @@ public class MainActivity extends Activity {
         );
     }
 
-    // TEXT AND UI COMPONENTS
+    // UI COMPONENTS
 
     private TextView text(String value, int size, int color) {
         TextView view = new TextView(this);
@@ -207,6 +248,42 @@ public class MainActivity extends Activity {
         return card;
     }
 
+    private void addStatusCard(LinearLayout content) {
+        LinearLayout statusCard = makeCard();
+
+        statusCard.addView(heading("HUNTER STATUS"));
+
+        statusCard.addView(text(
+                "LEVEL " + String.format("%02d", getHunterLevel()),
+                23,
+                RED
+        ));
+
+        statusCard.addView(text(
+                "TOTAL XP: " + getTotalXP(),
+                15,
+                WHITE
+        ));
+
+        statusCard.addView(text(
+                "XP: " + getCurrentLevelXP() + " / 100",
+                16,
+                WHITE
+        ));
+
+        ProgressBar progress = new ProgressBar(
+                this,
+                null,
+                android.R.attr.progressBarStyleHorizontal
+        );
+
+        progress.setMax(100);
+        progress.setProgress(getCurrentLevelXP());
+
+        statusCard.addView(progress);
+        content.addView(statusCard);
+    }
+
     // REGISTRATION
 
     private void showRegistration() {
@@ -218,7 +295,6 @@ public class MainActivity extends Activity {
         TextView logo = text("THE SYSTEM", 30, RED);
         logo.setTypeface(null, Typeface.BOLD);
         logo.setGravity(Gravity.CENTER);
-
         content.addView(logo);
 
         TextView subtitle = text(
@@ -251,7 +327,6 @@ public class MainActivity extends Activity {
                 InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
         );
 
-        // Corrected password input type
         passwordInput = field(
                 "Create password",
                 InputType.TYPE_CLASS_TEXT |
@@ -501,33 +576,7 @@ public class MainActivity extends Activity {
 
         addSpace(content, 15);
 
-        LinearLayout statusCard = makeCard();
-
-        statusCard.addView(heading("HUNTER STATUS"));
-
-        statusCard.addView(text(
-                "LEVEL 01",
-                23,
-                RED
-        ));
-
-        statusCard.addView(text(
-                "XP: 0 / 100",
-                16,
-                WHITE
-        ));
-
-        ProgressBar progress = new ProgressBar(
-                this,
-                null,
-                android.R.attr.progressBarStyleHorizontal
-        );
-
-        progress.setMax(100);
-        progress.setProgress(0);
-
-        statusCard.addView(progress);
-        content.addView(statusCard);
+        addStatusCard(content);
 
         content.addView(heading("DAILY QUESTS"));
 
@@ -566,12 +615,18 @@ public class MainActivity extends Activity {
         ));
 
         missionCard.addView(text(
-                "Complete your daily quests to earn XP and progress.",
+                "Complete workouts to earn XP and level up.",
                 13,
                 GREY
         ));
 
         content.addView(missionCard);
+
+        Button workoutButton = makeButton("ENTER WORKOUT CENTRE");
+
+        workoutButton.setOnClickListener(v -> showWorkout());
+
+        content.addView(workoutButton);
 
         scroll.addView(content);
         addScrollableContent(scroll);
@@ -605,6 +660,178 @@ public class MainActivity extends Activity {
         parent.addView(card);
     }
 
+    // WORKOUT CENTRE
+
+    private void showWorkout() {
+        setupScreen();
+
+        ScrollView scroll = createScrollView();
+        LinearLayout content = createContent();
+
+        content.addView(heading("WORKOUT CENTRE"));
+
+        content.addView(text(
+                "YOUR DAILY TRAINING MISSION",
+                13,
+                RED
+        ));
+
+        addSpace(content, 10);
+
+        LinearLayout rewardCard = makeCard();
+
+        rewardCard.addView(text(
+                "WORKOUT REWARD",
+                16,
+                GREY
+        ));
+
+        rewardCard.addView(text(
+                "+" + WORKOUT_XP + " XP",
+                28,
+                RED
+        ));
+
+        rewardCard.addView(text(
+                "Complete all four exercises to claim your reward.",
+                13,
+                WHITE
+        ));
+
+        content.addView(rewardCard);
+
+        content.addView(heading("TODAY'S EXERCISES"));
+
+        CheckBox pushUps = createExercise(
+                "Push-ups",
+                "3 sets × 10 reps"
+        );
+
+        CheckBox squats = createExercise(
+                "Bodyweight Squats",
+                "3 sets × 15 reps"
+        );
+
+        CheckBox plank = createExercise(
+                "Plank",
+                "3 sets × 30 seconds"
+        );
+
+        CheckBox jumpingJacks = createExercise(
+                "Jumping Jacks",
+                "3 sets × 20 reps"
+        );
+
+        content.addView(pushUps);
+        content.addView(squats);
+        content.addView(plank);
+        content.addView(jumpingJacks);
+
+        TextView instruction = text(
+                "Tick each exercise after completing it.",
+                13,
+                GREY
+        );
+
+        instruction.setPadding(0, 15, 0, 10);
+        content.addView(instruction);
+
+        Button completeButton = makeButton(
+                "COMPLETE WORKOUT"
+        );
+
+        completeButton.setOnClickListener(v -> {
+
+            boolean allCompleted =
+                    pushUps.isChecked()
+                    && squats.isChecked()
+                    && plank.isChecked()
+                    && jumpingJacks.isChecked();
+
+            if (!allCompleted) {
+                Toast.makeText(
+                        this,
+                        "Complete all four exercises first.",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+
+            awardXP(WORKOUT_XP);
+
+            completeButton.setEnabled(false);
+            completeButton.setText("WORKOUT COMPLETED");
+
+            pushUps.setEnabled(false);
+            squats.setEnabled(false);
+            plank.setEnabled(false);
+            jumpingJacks.setEnabled(false);
+
+            completeButton.setBackgroundColor(
+                    Color.rgb(65, 65, 75)
+            );
+
+            TextView success = text(
+                    "MISSION COMPLETE! +" + WORKOUT_XP + " XP",
+                    18,
+                    RED
+            );
+
+            success.setTypeface(null, Typeface.BOLD);
+            content.addView(success);
+
+            TextView updatedLevel = text(
+                    "CURRENT LEVEL: " + getHunterLevel(),
+                    16,
+                    WHITE
+            );
+
+            content.addView(updatedLevel);
+
+        });
+
+        content.addView(completeButton);
+
+        scroll.addView(content);
+        addScrollableContent(scroll);
+
+        addNavigation();
+    }
+
+    private CheckBox createExercise(
+            String exerciseName,
+            String details
+    ) {
+        CheckBox checkBox = new CheckBox(this);
+
+        checkBox.setText(exerciseName + "\n" + details);
+        checkBox.setTextColor(WHITE);
+        checkBox.setTextSize(16);
+        checkBox.setPadding(10, 12, 10, 12);
+        checkBox.setButtonTintList(
+                android.content.res.ColorStateList.valueOf(RED)
+        );
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(CARD);
+        background.setCornerRadius(14);
+        background.setStroke(1, Color.rgb(48, 48, 60));
+
+        checkBox.setBackground(background);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
+        params.setMargins(0, 8, 0, 8);
+        checkBox.setLayoutParams(params);
+
+        return checkBox;
+    }
+
     // HUNTER PROFILE
 
     private void showProfile() {
@@ -623,33 +850,7 @@ public class MainActivity extends Activity {
 
         content.addView(text(email, 14, GREY));
 
-        LinearLayout statusCard = makeCard();
-
-        statusCard.addView(heading("HUNTER STATUS"));
-
-        statusCard.addView(text(
-                "LEVEL 01",
-                23,
-                RED
-        ));
-
-        statusCard.addView(text(
-                "XP: 0 / 100",
-                16,
-                WHITE
-        ));
-
-        ProgressBar progress = new ProgressBar(
-                this,
-                null,
-                android.R.attr.progressBarStyleHorizontal
-        );
-
-        progress.setMax(100);
-        progress.setProgress(0);
-
-        statusCard.addView(progress);
-        content.addView(statusCard);
+        addStatusCard(content);
 
         content.addView(heading("RPG ATTRIBUTES"));
 
@@ -773,15 +974,20 @@ public class MainActivity extends Activity {
         homeButton.setText("HOME");
         homeButton.setTextColor(WHITE);
         homeButton.setAllCaps(false);
-
         homeButton.setOnClickListener(v -> showDashboard());
+
+        Button workoutButton = new Button(this);
+
+        workoutButton.setText("WORKOUT");
+        workoutButton.setTextColor(WHITE);
+        workoutButton.setAllCaps(false);
+        workoutButton.setOnClickListener(v -> showWorkout());
 
         Button profileButton = new Button(this);
 
-        profileButton.setText("HUNTER PROFILE");
+        profileButton.setText("PROFILE");
         profileButton.setTextColor(WHITE);
         profileButton.setAllCaps(false);
-
         profileButton.setOnClickListener(v -> showProfile());
 
         LinearLayout.LayoutParams buttonParams =
@@ -793,6 +999,15 @@ public class MainActivity extends Activity {
 
         navigation.addView(
                 homeButton,
+                new LinearLayout.LayoutParams(
+                        buttonParams.width,
+                        buttonParams.height,
+                        buttonParams.weight
+                )
+        );
+
+        navigation.addView(
+                workoutButton,
                 new LinearLayout.LayoutParams(
                         buttonParams.width,
                         buttonParams.height,
