@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#070a12">
+<title>THE SYSTEM — Hunter Nyx</title>
+<style>
+:root{--bg:#070a12;--panel:#101725;--panel2:#141f30;--line:#25354a;--cyan:#51e5ff;--blue:#588cff;--muted:#8da0b8;--white:#eef6ff;--green:#72f0b0;--gold:#ffc96b;--red:#ff7189}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#142c48 0%,var(--bg) 55%);color:var(--white);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer} .app{max-width:520px;margin:auto;min-height:100vh;padding:18px 16px 96px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:5px 0 22px}.brand{font-size:12px;letter-spacing:3px;color:var(--cyan);font-weight:800}.status{font-size:11px;color:var(--green);border:1px solid #285b58;padding:5px 9px;border-radius:99px;letter-spacing:1px}
+h1{font-size:29px;line-height:1.08;margin:5px 0 6px;letter-spacing:.5px}h2{font-size:17px;margin:0 0 13px;letter-spacing:.4px}h3{font-size:14px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}
+.card{background:linear-gradient(145deg,rgba(20,31,48,.96),rgba(12,19,31,.98));border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 12px 35px #0003}
+.hero{border-color:#315b78;background:linear-gradient(135deg,#10243a,#101725 65%);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #51e5ff24;border-radius:50%;right:-65px;top:-65px;box-shadow:0 0 0 22px #51e5ff09,0 0 0 44px #51e5ff06}
+.hero h1 span{color:var(--cyan)}.levelrow{display:flex;justify-content:space-between;align-items:end;margin-top:18px}.level{font-size:30px;font-weight:900;color:var(--cyan)}.xp{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:#26374b;border-radius:20px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:20px;width:0%;transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#0c1421;border:1px solid #213248;border-radius:13px;padding:12px 8px;text-align:center}.stat b{display:block;font-size:21px;color:var(--cyan)}.stat small{font-size:10px;color:var(--muted);letter-spacing:1px}
+.quest{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #243246}.quest:first-of-type{border-top:0}.qicon{width:40px;height:40px;border-radius:12px;background:#1a2b40;display:grid;place-items:center;font-size:19px;flex:none}.qmain{flex:1;min-width:0}.qmain p{margin:2px 0 0;color:var(--muted);font-size:12px}.tag{font-size:10px;color:var(--gold);white-space:nowrap}.btn{border:1px solid #3b7894;background:linear-gradient(100deg,#163b58,#174b62);color:#eafaff;padding:10px 13px;border-radius:10px;font-weight:750;font-size:12px;min-height:42px}.btn:disabled{opacity:.45;cursor:default}.btn.secondary{background:#172235;border-color:#2b3e56;color:#c8d7e8}.btn.full{width:100%;margin-top:10px}.tabs{position:fixed;bottom:0;left:0;right:0;background:#080e19f2;backdrop-filter:blur(12px);border-top:1px solid #26364a;display:flex;justify-content:center;z-index:4}.tabs-inner{width:min(520px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.tab{border:0;background:none;color:#788da7;padding:7px 2px;font-size:10px}.tab strong{display:block;font-size:18px;margin-bottom:2px}.tab.active{color:var(--cyan)}
+.screen{display:none}.screen.active{display:block}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}.achievement{display:flex;gap:11px;align-items:center;padding:11px 0;border-top:1px solid #243246}.achievement:first-of-type{border-top:0}.medal{font-size:23px}.locked{opacity:.4}.historyitem{padding:10px 0;border-top:1px solid #243246;font-size:13px}.historyitem:first-of-type{border-top:0}.empty{text-align:center;padding:24px 8px;color:var(--muted);font-size:13px}.notice{color:var(--green);font-size:12px;margin-top:9px;min-height:17px}
+input{background:#0a1220;border:1px solid #30435b;border-radius:9px;padding:11px;color:var(--white);width:100%;margin:7px 0 12px}
+.smallbtn{background:none;border:1px solid #30435b;color:#a9bed5;border-radius:8px;padding:7px 9px;font-size:11px}
+.footer{text-align:center;color:#53657b;font-size:10px;letter-spacing:1px;margin:26px 0 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand">◈ THE SYSTEM</div><div class="status">● SYSTEM ONLINE</div></div>
+
+  <section id="home" class="screen active">
+    <div class="hero card">
+      <div class="eyebrow">PLAYER PROFILE // ACTIVE</div>
+      <h1>WELCOME BACK,<br><span>HUNTER NYX</span></h1>
+      <div class="sub">Your next evolution starts with one quest.</div>
+      <div class="levelrow"><div><div class="eyebrow">CURRENT RANK</div><div class="level" id="level">LVL 1</div></div><div class="xp" id="xptext">0 / 100 XP</div></div>
+      <div class="bar"><i id="xpbar"></i></div>
+    </div>
+    <div class="grid">
+      <div class="stat"><b id="statstrength">1</b><small>STRENGTH</small></div>
+      <div class="stat"><b id="statvitality">1</b><small>VITALITY</small></div>
+      <div class="stat"><b id="statdiscipline">1</b><small>DISCIPLINE</small></div>
+    </div>
+    <div class="card">
+      <div class="row"><h2>DAILY QUESTS</h2><span class="tag" id="questcount">0 / 4 COMPLETE</span></div>
+      <div id="dailyquests"></div>
+      <div class="notice" id="questnotice"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div><div class="eyebrow">CURRENT STREAK</div><h2 style="margin:3px 0">🔥 <span id="streak">0</span> DAYS</h2></div><div style="text-align:right"><div class="eyebrow">TOTAL WORKOUTS</div><h2 style="margin:3px 0" id="workouts">0</h2></div></div>
+      <div class="sub">Complete your daily quests to build consistency and earn XP.</div>
+    </div>
+  </section>
+
+  <section id="quests" class="screen">
+    <div class="eyebrow">MISSION CONTROL</div><h1>QUEST BOARD</h1><p class="sub">Beginner-friendly home training. Rest when needed and focus on good form.</p>
+    <div class="card"><h2>DAILY TRAINING</h2><div id="questlist"></div><div class="notice" id="questnotice2"></div></div>
+    <div class="card"><h2>TRAINING RULES</h2><p class="sub">• Warm up before strength exercises.<br>• Move slowly and use a comfortable range of motion.<br>• Stop if you feel sharp pain, dizziness or unusual shortness of breath.<br>• Take rest days when your body needs them.</p></div>
+  </section>
+
+  <section id="stats" class="screen">
+    <div class="eyebrow">PLAYER DEVELOPMENT</div><h1>HUNTER STATUS</h1><p class="sub">Your attributes grow as you complete training.</p>
+    <div class="card"><h2>CORE ATTRIBUTES</h2>
+      <div style="margin:15px 0"><div class="row"><b>Strength</b><span id="strengthval">1</span></div><div class="bar"><i id="strengthbar"></i></div></div>
+      <div style="margin:15px 0"><div class="row"><b>Vitality</b><span id="vitalityval">1</span></div><div class="bar"><i id="vitalitybar"></i></div></div>
+      <div style="margin:15px 0"><div class="row"><b>Discipline</b><span id="disciplineval">1</span></div><div class="bar"><i id="disciplinebar"></i></div></div>
+    </div>
+    <div class="card"><h2>ACHIEVEMENTS</h2><div id="achievements"></div></div>
+  </section>
+
+  <section id="history" class="screen">
+    <div class="eyebrow">ACTIVITY LOG</div><h1>WORKOUT HISTORY</h1><p class="sub">A record of the quests you've completed.</p>
+    <div class="card"><div class="row"><h2>RECENT ACTIVITY</h2><button class="smallbtn" id="resetbtn">Reset data</button></div><div id="historylist"></div></div>
+    <div class="card"><h2>PLAYER DATA</h2><div class="row"><span class="muted">Total XP earned</span><b id="totalxp">0</b></div><div class="row" style="margin-top:10px"><span class="muted">Quests completed</span><b id="totalquests">0</b></div></div>
+  </section>
+  <div class="footer">SYSTEM VERSION 1.0 // HUNTER NYX</div>
+</div>
+<nav class="tabs"><div class="tabs-inner">
+  <button class="tab active" data-screen="home"><strong>⌂</strong>HOME</button>
+  <button class="tab" data-screen="quests"><strong>⚔</strong>QUESTS</button>
+  <button class="tab" data-screen="stats"><strong>▦</strong>STATS</button>
+  <button class="tab" data-screen="history"><strong>◷</strong>HISTORY</button>
+</div></nav>
+<script>
+const QUESTS=[
+ {id:"warmup",icon:"⚡",name:"System Warm-up",desc:"3 minutes of marching, arm circles and gentle mobility",xp:10,stat:"discipline"},
+ {id:"push",icon:"✦",name:"Push-up Challenge",desc:"2 sets of 5–8 reps. Use wall or knee push-ups if needed.",xp:25,stat:"strength"},
+ {id:"squat",icon:"▣",name:"Bodyweight Squats",desc:"2 sets of 10 controlled reps",xp:25,stat:"strength"},
+ {id:"bridge",icon:"◈",name:"Glute Bridges",desc:"2 sets of 12 reps with a short pause at the top",xp:20,stat:"vitality"},
+ {id:"plank",icon:"⬡",name:"Plank Hold",desc:"2 holds of 15–20 seconds. Knees down is okay.",xp:20,stat:"vitality"}
+];
+const ACH=[
+ {id:"first",icon:"🏅",name:"First Steps",desc:"Complete your first quest",test:s=>s.totalQuests>=1},
+ {id:"five",icon:"⚔️",name:"Getting Stronger",desc:"Complete 5 quests",test:s=>s.totalQuests>=5},
+ {id:"ten",icon:"🛡️",name:"Relentless",desc:"Complete 10 quests",test:s=>s.totalQuests>=10},
+ {id:"level3",icon:"🔷",name:"Rising Hunter",desc:"Reach level 3",test:s=>s.level>=3},
+ {id:"streak3",icon:"🔥",name:"Consistency",desc:"Build a 3-day streak",test:s=>s.streak>=3}
+];
+const today=()=>new Date().toISOString().slice(0,10);
+const fresh=()=>({xp:0,level:1,strength:1,vitality:1,discipline:1,streak:0,lastDay:"",totalQuests:0,totalWorkouts:0,completed:{},history:[]});
+let state;
+try{state=JSON.parse(localStorage.getItem("systemSave"))||fresh()}catch(e){state=fresh()}
+function save(){localStorage.setItem("systemSave",JSON.stringify(state));render()}
+function xpNeeded(){return state.level*100}
+function isDone(id){return state.completed[today()]?.includes(id)}
+function complete(id){
+ if(isDone(id))return;
+ const q=QUESTS.find(x=>x.id===id); if(!q)return;
+ if(!state.completed[today()])state.completed[today()]=[];
+ state.completed[today()].push(id);state.xp+=q.xp;state.totalQuests++;
+ state[q.stat]=Math.min(100,state[q.stat]+1);
+ let leveled=false;
+ while(state.xp>=xpNeeded()){state.xp-=xpNeeded();state.level++;leveled=true}
+ const done=state.completed[today()].length;
+ if(done===QUESTS.length){
+   state.totalWorkouts++;
+   const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+   state.streak=state.lastDay===yesterday?state.streak+1:(state.lastDay===today()?state.streak:1);
+   state.lastDay=today();
+   state.history.unshift({date:today(),name:"Daily Training Complete",xp:QUESTS.reduce((a,q)=>a+q.xp,0)});
+   state.history=state.history.slice(0,40);
+ }
+ save();
+ const msg=document.getElementById("questnotice"); if(msg)msg.textContent=leveled?"LEVEL UP! Your hunter rank has increased.":(done===QUESTS.length?"Daily training cleared. Excellent work.":"Quest complete. XP added to your profile.");
+ const msg2=document.getElementById("questnotice2");if(msg2)msg2.textContent=msg?.textContent||"Quest complete.";
+}
+function questHTML(q){const done=isDone(q.id);return `<div class="quest"><div class="qicon">${q.icon}</div><div class="qmain"><h3>${q.name}</h3><p>${q.desc}</p></div><div style="text-align:right"><div class="tag">+${q.xp} XP</div><button class="btn ${done?'secondary':''}" style="margin-top:6px;padding:7px 9px" ${done?'disabled':''} onclick="complete('${q.id}')">${done?'CLEARED':'COMPLETE'}</button></div></div>`}
+function render(){
+ document.getElementById("level").textContent="LVL "+state.level;
+ document.getElementById("xptext").textContent=state.xp+" / "+xpNeeded()+" XP";
+ document.getElementById("xpbar").style.width=(state.xp/xpNeeded()*100)+"%";
+ ["strength","vitality","discipline"].forEach(k=>{document.getElementById("stat"+k).textContent=state[k];document.getElementById(k+"val").textContent=state[k];document.getElementById(k+"bar").style.width=Math.min(100,state[k])+"%"});
+ const done=QUESTS.filter(q=>isDone(q.id)).length;
+ document.getElementById("questcount").textContent=done+" / "+QUESTS.length+" COMPLETE";
+ document.getElementById("dailyquests").innerHTML=QUESTS.slice(0,3).map(questHTML).join("")+(done===QUESTS.length?'<div class="notice">All daily quests cleared. Recover and return tomorrow.</div>':'');
+ document.getElementById("questlist").innerHTML=QUESTS.map(questHTML).join("");
+ document.getElementById("streak").textContent=state.streak;
+ document.getElementById("workouts").textContent=state.totalWorkouts;
+ document.getElementById("achievements").innerHTML=ACH.map(a=>{let ok=a.test(state);return `<div class="achievement ${ok?'':'locked'}"><div class="medal">${ok?a.icon:'🔒'}</div><div><h3>${a.name}</h3><div class="sub">${a.desc}</div></div><div class="tag" style="margin-left:auto">${ok?'UNLOCKED':'LOCKED'}</div></div>`}).join("");
+ document.getElementById("historylist").innerHTML=state.history.length?state.history.map(h=>`<div class="historyitem"><div class="row"><b>${h.name}</b><span class="tag">+${h.xp} XP</span></div><div class="sub">${h.date}</div></div>`).join(""):'<div class="empty">No completed training sessions yet.<br>Clear your daily quests to create your first record.</div>';
+ document.getElementById("totalxp").textContent=(state.totalQuests*20)+" XP approx.";
+ document.getElementById("totalquests").textContent=state.totalQuests;
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.screen).classList.add("active")}));
+document.getElementById("resetbtn").addEventListener("click",()=>{if(confirm("Reset all THE SYSTEM progress on this device?")){state=fresh();save()}});
+render();
+</script>
+</body></html>
