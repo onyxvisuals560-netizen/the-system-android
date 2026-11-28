@@ -719,4 +719,4 @@ public class MainActivity extends Activity {
         profileButton.setAllCaps(false);
 
         homeButton.setOnClickListener(v -> showDashboard());
-        profileButton.setOnClickListener(v -> showProfile())
+        profileButton.setOnClickListener(v -> showProfile());
